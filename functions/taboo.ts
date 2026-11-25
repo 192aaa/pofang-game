@@ -213,7 +213,8 @@ async function runPipeline(ctx: TabooContext, emit: Emit) {
   let binding: Binding | null = null;
   try {
     const [agent, environment_id] = await Promise.all([
-      ensureAgent('taboo', ctx.guard.system),
+      // 守词人人设+铁律在 system 里，必须一人一个 Agent；共用会让后建的守词人沿用首个创建者的人设与禁词
+      ensureAgent(`taboo-${ctx.guard.id}`, ctx.guard.system),
       ensureEnvironment(),
     ]);
     binding = { agent, environment_id };

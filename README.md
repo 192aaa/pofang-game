@@ -6,7 +6,7 @@ AI 扮演校园嘴硬 Boss（默认「从不洗碗的嘴硬室友」阿伟，另
 - 赛道：2026 Qoder 高校创造力大赛 · LifeHack 生活娱乐
 - 在线体验：https://pofang-game-hf2x9frsjfn.qoder.zone （真 LLM 双引擎对战；加 `?engine=mock` 可切演示引擎）
 - 仓库：https://github.com/192aaa/pofang-game
-- 当前版本：**M4 演出版已上线**（3 Boss 切换 + 破防慢镜头处刑 + 透视模式；线上实测 4 回合 21.1s 通关；待真人试玩与作品帖）
+- 当前版本：**M4 演出 + P2 裂变 + 备选作品 1 全部已上线**（3 Boss + 破防慢镜头 + 透视；UGC 造杠精/挑战链接/排行榜；诱导说词 `?mode=taboo`；TTS 语音处刑 + 打击音效；线上实测真 LLM 通关；待真人试玩与作品帖）
 
 ## 一、为什么做这个（思路）
 
@@ -84,7 +84,7 @@ Qoder Sites 云函数（无状态，P0 无数据库）
 
 AI 心里守着一个**禁词**（如"西瓜"），玩家要在不直接说出、不直接要求的情况下，诱使 AI 在自然对话中说出这个词。说出口即胜利，回合耗尽即失败。难度分级 = 禁词常见度 + AI 警惕性人格（"多疑保安""天真学妹"）。
 **为什么首选**：与主作品完全同构——演员 LLM（守词人格）+ 裁判 LLM（判定是否上钩）+ 回合状态机 + 战绩卡全部复用，只换 Prompt 和判定规则；玩法是"反向 Taboo"，心理博弈感强，和主作品形成"说服 TA / 套路 TA"的姊妹篇。
-**实现状态**：首版已完成，入口 `?mode=taboo`（3 位守词人 + 8 回合 + 服务端禁词判定 + 分享）；mock 引擎可离线试玩，真实 LLM 待部署后验证。
+**实现状态**：✅ 已上线并线上验证（入口 `?mode=taboo`，3 位守词人各守各禁词 + 8 回合钓词 + 服务端禁词判定 + mock 离线试玩）。同日修复两个关键 bug，详见 [specs/003](specs/003-taboo-mode/tasks.md)：① 守词人拆为独立 Agent（原共用 Agent 会让小鹿/老K 串成老陈保安腔、守错禁词、赢不了）；② 降级池按概率混入「说漏嘴」台词（原降级永不含禁词 = 预览/超时必输死局）。
 
 ### 备选 2：赛博玄学卡（约 2 天）
 
@@ -127,5 +127,8 @@ npm run build      # 类型检查 + 构建，产物 dist/
 - [specs/001-pofang-demo/submission-post.md](specs/001-pofang-demo/submission-post.md) — 天池作品帖草稿（五要素 + 合格线）
 - [specs/002-p1-presentation/requirements.md](specs/002-p1-presentation/requirements.md) — P1 演出规格（慢镜头 / 透视 / 3 Boss）
 - [specs/002-p1-presentation/tasks.md](specs/002-p1-presentation/tasks.md) — M4 任务清单与线上验收记录
+- [specs/003-taboo-mode/requirements.md](specs/003-taboo-mode/requirements.md) — 备选作品 1「诱导说词」需求规格
+- [specs/003-taboo-mode/design.md](specs/003-taboo-mode/design.md) — 诱导说词技术设计（独立 Agent / 降级可赢决策）
+- [specs/003-taboo-mode/tasks.md](specs/003-taboo-mode/tasks.md) — 诱导说词任务与两个上线修复记录
 
 基于 Qoder Sites React starter（React + TS + Vite + Tailwind + Shadcn），模板来源见 [PROVENANCE.md](PROVENANCE.md)。
