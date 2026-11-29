@@ -42,6 +42,12 @@ export function BossHeader({
 }: Props) {
   return (
     <header className="hud-header">
+      <div className="masthead" aria-label="作品名称">
+        <span className="masthead-title">
+          破防吧！<em>同学</em>
+        </span>
+        <span className="masthead-meta">2026 QODER · LIFEHACK</span>
+      </div>
       <div className="hud">
         <div className="hud-you">
           <span className="hud-side">你</span>

@@ -143,7 +143,7 @@ export function ChatStream({
   }
 
   return (
-    <div className="flex-1 overflow-y-auto px-[calc(16px*var(--site-space,1))] py-4 scrollbar-thin">
+    <div className="chat-print-bg flex-1 overflow-y-auto px-[calc(16px*var(--site-space,1))] py-4 scrollbar-thin">
       <div className="mx-auto flex min-h-full max-w-xl flex-col justify-end gap-3">
         {rows}
         {resolving && (

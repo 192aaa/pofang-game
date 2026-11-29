@@ -1246,3 +1246,399 @@ body:has(.finisher) {
   .hud-claim { -webkit-line-clamp: 1; }
   .move-text { font-size: 11.5px; }
 }
+
+/* =====================================================================
+   印刷海报皮肤（PRINT SKIN）
+   方向：米白纸 + 粗黑规线 + 朱红套色 + 等宽小标签
+   只改视觉层，不动布局结构、状态机与 LLM 链路
+   ===================================================================== */
+:root {
+  --site-bg: #f4efe4;
+  --site-fg: #14120f;
+  --site-surface: #faf6ee;
+  --site-muted: #6f675c;
+  --site-border: #14120f;
+  --site-accent: #e8402a;
+  --site-on-accent: #f7f3ea;
+  --site-radius: 0px;
+  --game-gold: #d92d20;
+  --game-green: #2440c9;
+
+  --print-paper: #f4efe4;
+  --print-surface: #faf6ee;
+  --print-ink: #14120f;
+  --print-red: #e8402a;
+  --print-blue: #2440c9;
+  --print-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+}
+
+body { background: var(--print-paper); color: var(--print-ink); }
+
+/* 纸张：两层细网点，像印在纸上而不是屏幕里 */
+.game-shell {
+  background:
+    radial-gradient(rgba(20, 18, 15, .05) 1px, transparent 1px) 0 0 / 3px 3px,
+    radial-gradient(rgba(232, 64, 42, .045) 1px, transparent 1px) 1px 2px / 5px 5px,
+    var(--print-paper);
+  border-inline: 3px solid var(--print-ink);
+}
+
+/* ── 报头 ── */
+.masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(9px * var(--site-space, 1)) calc(16px * var(--site-space, 1)) 7px;
+  border-bottom: 3px solid var(--print-ink);
+}
+.masthead-title {
+  font-size: calc(19px * var(--site-type));
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: 1;
+}
+.masthead-title em { font-style: normal; color: var(--print-red); }
+.masthead-meta {
+  font-family: var(--print-mono);
+  font-size: 8.5px;
+  letter-spacing: .16em;
+  color: var(--print-muted);
+  white-space: nowrap;
+}
+
+/* ── HUD ── */
+.hud-header {
+  background: none;
+  border-bottom: 2.5px solid var(--print-ink);
+  padding-bottom: 9px;
+}
+.hud-vs b {
+  background: none;
+  -webkit-text-fill-color: var(--print-ink);
+  color: var(--print-ink);
+  font-style: normal;
+  font-family: var(--print-mono);
+  font-size: calc(12px * var(--site-type));
+  letter-spacing: .26em;
+  text-shadow: none;
+}
+.hud-vs span {
+  border: 1.5px solid var(--print-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--print-ink);
+  font-family: var(--print-mono);
+  letter-spacing: .12em;
+}
+.hud-side { font-family: var(--print-mono); letter-spacing: .3em; }
+.hud-stat { font-family: var(--print-mono); letter-spacing: .04em; color: var(--print-muted); }
+.hud-tag {
+  border: 0;
+  border-radius: 0;
+  background: var(--print-ink);
+  color: var(--print-paper);
+  font-family: var(--print-mono);
+  letter-spacing: .12em;
+  padding: 2px 6px;
+}
+.hud-claim {
+  border-left: 2.5px solid var(--print-red);
+  padding-left: 8px;
+  color: var(--print-ink);
+  font-weight: 700;
+}
+.hud-tools { gap: 5px; }
+.insight-toggle {
+  border: 1.5px solid var(--print-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--print-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+}
+.insight-toggle.insight-on {
+  background: var(--print-ink);
+  color: var(--print-paper);
+  border-color: var(--print-ink);
+}
+.hud-demo {
+  border: 1.5px dashed var(--print-red);
+  border-radius: 0;
+  color: var(--print-red);
+  font-family: var(--print-mono);
+}
+
+/* Boss 选择：方格标签 */
+.boss-switcher { gap: 6px; }
+.boss-chip {
+  border: 1.5px solid var(--print-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--print-ink);
+  font-weight: 800;
+}
+.boss-chip-on {
+  background: var(--print-ink);
+  color: var(--print-paper);
+  border-color: var(--print-ink);
+}
+.boss-chip-new { border-style: dashed; }
+
+/* ── 血条：粗黑框，实心墨条 ── */
+.hp-caption {
+  font-family: var(--print-mono);
+  letter-spacing: .3em;
+  color: var(--print-ink);
+}
+.hp-numeric { text-shadow: none; font-family: var(--print-mono); }
+.hp-track {
+  height: 15px;
+  border: 2.5px solid var(--print-ink);
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.hp-fill { background: var(--print-ink); border-radius: 0; }
+.hp-fill::after { content: none; }
+.hp-trail {
+  background: repeating-linear-gradient(45deg, var(--print-red) 0 2px, transparent 2px 5px);
+  opacity: .5;
+}
+.hp-segments { display: none; }
+.hp-low .hp-fill { background: var(--print-red); }
+.hp-low .hp-trail { background: repeating-linear-gradient(45deg, var(--print-ink) 0 2px, transparent 2px 5px); }
+.dmg-float {
+  color: var(--print-red);
+  text-shadow: none;
+  font-family: var(--print-mono);
+  font-weight: 900;
+}
+.dmg-miss { color: var(--print-muted); }
+
+/* ── 回合横幅 ── */
+.round-mark {
+  font-family: var(--print-mono);
+  letter-spacing: .2em;
+  color: var(--print-muted);
+}
+.round-mark i {
+  height: 1.5px;
+  background: var(--print-ink);
+}
+.round-mark i:last-child { background: var(--print-ink); }
+
+/* ── 出招记录：细规线 + 黑标签 ── */
+.move-row {
+  border-left: 0;
+  border-top: 1px solid rgba(20, 18, 15, .22);
+  border-bottom: 1px solid rgba(20, 18, 15, .22);
+  background: none;
+  border-radius: 0;
+  padding: 7px 0;
+}
+.move-tag {
+  border-radius: 0;
+  background: var(--print-ink);
+  color: var(--print-paper);
+  font-family: var(--print-mono);
+  letter-spacing: .1em;
+}
+.move-text {
+  color: var(--print-ink);
+  font-weight: 700;
+}
+
+/* ── Boss 台词卡：纸卡 + 粗墨边 + 直角 ── */
+.msg-card {
+  background: var(--print-surface);
+  border: 2.5px solid var(--print-ink);
+  border-radius: 0;
+  box-shadow: none;
+  font-weight: 600;
+  color: var(--print-ink);
+}
+.line-name {
+  border: 0;
+  border-radius: 0;
+  background: var(--print-ink);
+  color: var(--print-paper);
+  font-family: var(--print-mono);
+  letter-spacing: .12em;
+  padding: 2px 7px;
+}
+.line-name span { background: transparent; }
+
+/* ── 判定：印章 ── */
+.judge-badge {
+  border: 2.5px solid var(--print-red);
+  border-radius: 0;
+  background: transparent;
+  color: var(--print-red);
+  box-shadow: none;
+  font-weight: 800;
+  transform: rotate(-2deg);
+}
+.judge-badge b { color: var(--print-red); }
+.judge-crit {
+  border-color: var(--print-red);
+  background: rgba(232, 64, 42, .1);
+  color: var(--print-red);
+  box-shadow: none;
+}
+.judge-inject {
+  border-color: var(--print-blue);
+  background: transparent;
+  color: var(--print-blue);
+}
+
+/* ── 弹药：四格方块 ── */
+.ammo-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  border: 2px solid var(--print-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--print-ink);
+  font-weight: 800;
+  box-shadow: none;
+}
+.ammo-btn:hover:not(:disabled) {
+  background: var(--print-ink);
+  color: var(--print-paper);
+  border-color: var(--print-ink);
+}
+.inject-btn {
+  border-style: dashed;
+  border-color: var(--print-red);
+  color: var(--print-red);
+  background: rgba(232, 64, 42, .07);
+}
+.inject-btn:hover:not(:disabled) {
+  background: var(--print-red);
+  color: var(--print-paper);
+  border-color: var(--print-red);
+}
+
+/* ── 输入区 ── */
+.send-btn {
+  background: var(--print-ink);
+  color: var(--print-paper);
+  border-radius: 0;
+  letter-spacing: .22em;
+}
+
+/* ── 透视：等宽小字，像印刷校样上的标注 ── */
+.insight-panel {
+  border: 1px solid rgba(20, 18, 15, .35);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--print-mono);
+  color: var(--print-muted);
+}
+.insight-raw { color: var(--print-muted); }
+
+/* ── 结算：纸质战报 ── */
+.result-overlay { background: color-mix(in srgb, var(--print-paper) 88%, transparent); }
+.result-panel {
+  background: var(--print-surface);
+  border: 3px solid var(--print-ink);
+  border-radius: 0;
+  box-shadow: 10px 10px 0 rgba(20, 18, 15, .16);
+  padding: 14px;
+}
+
+/* ── 破防演出：纸底黑字，不要暗场发光 ── */
+.finisher {
+  background: color-mix(in srgb, var(--print-paper) 92%, transparent);
+}
+.finisher-flash { background: var(--print-red); }
+.finisher-stamp {
+  border: 3px solid var(--print-red);
+  border-radius: 0;
+  color: var(--print-red);
+  background: transparent;
+}
+.finisher-damage {
+  color: var(--print-red);
+  text-shadow: none;
+}
+.finisher-quote { color: var(--print-ink); }
+
+/* —— 印刷皮肤修订：去掉发光残影、补海报留白 —— */
+.hp-fill { box-shadow: none; }
+.hp-fill::after { animation: none; }
+.hp-low .hp-fill { animation: none; }
+.hp-track { overflow: hidden; }
+.hp-trail { box-shadow: none; }
+
+/* HUD 上不要头像，纯文字更像报纸版面 */
+.hud-boss .boss-avatar { display: none; }
+
+/* 大面积留白处压一个超大描边水印，让空白成为版面而不是"没加载完" */
+.chat-print-bg { position: relative; }
+.chat-print-bg::before {
+  content: "破防";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 7%;
+  text-align: center;
+  font-size: clamp(110px, 24vw, 210px);
+  font-weight: 900;
+  letter-spacing: -.05em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(20, 18, 15, .085);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+/* —— 弹药格：窄屏排 2×2，别让"讲道理"断成两行 —— */
+.ammo-btn { white-space: nowrap; }
+@media (max-width: 520px) {
+  .ammo-btn { flex: 1 1 calc(50% - 6px); font-size: calc(12.5px * var(--site-type)); padding: 8px 4px; }
+  .masthead-meta { display: none; }
+}
+
+/* —— 弹层/名单/提示：统一成纸面上的黑框与细规线 —— */
+.sheet-overlay { background: color-mix(in srgb, var(--print-paper) 88%, transparent); }
+.sheet-panel {
+  border: 2.5px solid var(--print-ink);
+  border-radius: 0;
+  background: var(--print-surface);
+  box-shadow: 10px 10px 0 rgba(20, 18, 15, .16);
+}
+.board-row {
+  border: 1.5px solid var(--print-ink);
+  border-radius: 0;
+  background: transparent;
+}
+.challenge-banner {
+  border: 2px solid var(--print-ink);
+  border-radius: 0;
+  background: transparent;
+}
+.audio-tip {
+  border: 1.5px solid var(--print-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--print-ink);
+}
+.audio-tip-close {
+  border: 1.5px solid var(--print-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--print-ink);
+}
+.finisher-damage { color: var(--print-red); text-shadow: none; }
+.finisher-quote { color: var(--print-ink); }
+.taboo-word {
+  border: 2px solid var(--print-red);
+  border-radius: 0;
+  color: var(--print-red);
+  background: transparent;
+}
