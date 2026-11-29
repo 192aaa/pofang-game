@@ -38,7 +38,7 @@ export function ChatStream({ messages, streamingText, resolving, avatar, insight
 
   return (
     <div className="flex-1 overflow-y-auto px-[calc(16px*var(--site-space,1))] py-4 scrollbar-thin">
-      <div className="mx-auto flex max-w-xl flex-col gap-3">
+      <div className="mx-auto flex min-h-full max-w-xl flex-col justify-end gap-3">
         {messages.map((msg) =>
           msg.role === 'player' ? (
             <div key={msg.id} className="msg-row-player">
