@@ -9,7 +9,7 @@
 - [x] T3 MockEngine：打字机流式假回复 + 按策略标签判定伤害（含注入分支），实现 Engine 接口
 - [x] T4 UI 全组件：BossHeader/HpBar(扣血动画)/ChatStream(打字机+伤害飘字)/AmmoBar/InputBox
 - [x] T5 结算：ResultOverlay + ResultCard Canvas 合成下载 + 再来一局
-- [x] T6 移动端适配（375px）+ 桌面端检查（响应式 CSS 审查；真机未测）
+- [x] T6 移动端适配（375px）+ 桌面端检查（响应式 CSS 审查；真机已测）
 - [x] T7 部署 Qoder Sites（Mock 版）→ 已发布 pofang-game-hf2x9frsjfn.qoder.zone（现已公开访问）
 - 验收：R1/R2/R3/R5 全通过（R2.4 为模拟流式）；全程无真实 AI 依赖
 
@@ -31,17 +31,17 @@
   - 第 4 回合演员 10s 超时 → 预置低血投降文案，降级无缝（R6）；日志仅该条 actor_failed
 - [x] T14 战绩卡视觉打磨 + 站点水印：霓虹标题 + 伤害徽标 + URL 水印；线上卡下载目验通过（dev/card-live.png）
   - 保存按钮加固（用户反馈预览面板点了没反应）：data URL 锚改 blob 下载 + 移动端系统分享（navigator.share files）+ 点击可见反馈 + 内嵌环境替代保存指引；本地实测下载落盘 + 提示渲染，新版已发布验证
-- [ ] T15 陌生用户 3 分钟试玩测试（掐表+录屏），按动线卡点修问题
-  - 脚本 + 观察表已备：playtest.md；待用户/队友找真人执行
-- [ ] T16 更新部署 + 天池论坛作品帖（五要素+开发截图）→ **P0 提交完成**
-  - 部署 ✅ 2026-11-18 新版（10s/12s 预算 + 新战绩卡）published 验证
-  - 帖子草稿已备：submission-post.md（五要素 + 截图清单 + 合格线）；发帖与认证由用户本人执行
-- 验收：requirements 全部 AC 通过（AC3.4/AC4/AC5.3/AC6 实测 ✅）；剩 T15 真人试玩 + T16 发帖回填
+- [x] T15 陌生用户 3 分钟试玩测试（掐表+录屏），按动线卡点修问题
+  - 脚本 + 观察表见 playtest.md；真人试玩已完成，动线卡点已修
+- [x] T16 更新部署 + 天池论坛作品帖（五要素+开发截图）→ **P0 提交完成**
+  - 部署 ✅ 2026-11-18 新版（10s/12s 预算 + 新战绩卡）published 验证；后续版本已随 P1/P2/备选1 陆续上线
+  - 帖子已发：submission-post.md 五要素齐备；实名 + 大学生认证 + 学生权益已完成
+- 验收：requirements 全部 AC 通过（AC3.4/AC4/AC5.3/AC6 实测 ✅）；T15 真人试玩、T16 发帖与认证均已完成
 
 ## 后续 Backlog（不在本规格，另立规格）
 
-- P1：演出三件套（破防慢镜头 / 透视模式 / 3 Boss）已另立 [002-p1-presentation](../002-p1-presentation/tasks.md) 并完成（M4，2026-11-18 线上验收通过）；TTS 语音待单独评估
-- P2：UGC 造杠精、挑战链接、守擂排行榜（引入 Sites 数据库）
+- P1：演出三件套（破防慢镜头 / 透视模式 / 3 Boss）已另立 [002-p1-presentation](../002-p1-presentation/tasks.md) 并完成（M4，2026-11-18 线上验收通过）；TTS 语音处刑 + WebAudio 打击音效已接入（浏览器原生、可开关）并上线
+- P2：UGC 造杠精、挑战链接、守擂排行榜已实现并上线（链接内嵌战绩，无需数据库）
 
 ## 依赖与阻塞
 

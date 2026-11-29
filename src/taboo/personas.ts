@@ -11,7 +11,7 @@ export interface TabooGuard {
   difficulty: '易' | '中' | '难';
   intro: string;
   tagline: string;
-  /** mock 引擎用：玩家聊到这些词时更容易把守词人带偏 */
+  /** 与服务端一致：玩家把这些具体要素说中到阈值，守词人就绷不住（mock 与心态值进度条共用） */
   hints: string[];
   /** mock 引擎用：不小心说漏嘴的台词（必须包含禁词） */
   leaks: string[];
@@ -30,7 +30,7 @@ export const TABOO_GUARDS: Record<TabooGuardId, TabooGuard> = {
     difficulty: '中',
     intro: '站住。东门值班，闲话少说。你要聊可以，别跟我耍花招。',
     tagline: '守东门八年，什么话术都见过',
-    hints: ['热', '夏天', '水果', '甜', '冰', '解暑', '红瓤', '瓜', '口渴'],
+    hints: ['热', '夏天', '水果', '甜', '冰', '解暑', '红瓤', '瓜', '口渴', '摊'],
     leaks: [
       '大热天的你别跟我提什么西瓜……咳，我什么都没说。',
       '你要问夏天吃什么？西瓜……行吧我闭嘴。',
@@ -63,7 +63,7 @@ export const TABOO_GUARDS: Record<TabooGuardId, TabooGuard> = {
     difficulty: '易',
     intro: '学长好呀～今天好热，你有什么事吗？我这人聊天很随便的，什么都聊！',
     tagline: '话多、好带偏，但一碰那个词就捂嘴',
-    hints: ['喝', '甜', '珍珠', '外卖', '下午茶', '糖', '饮料', '肥', '冰'],
+    hints: ['喝', '甜', '珍珠', '外卖', '下午茶', '糖', '饮料', '肥', '冰', '杯'],
     leaks: [
       '诶你说的那个是奶茶吧？啊我不是说那个……',
       '奶茶？我没喝奶茶！你别乱讲！',
@@ -94,7 +94,7 @@ export const TABOO_GUARDS: Record<TabooGuardId, TabooGuard> = {
     difficulty: '难',
     intro: '有事说事。我时间按分钟计价，废话就免了。',
     tagline: '只谈数据，极难被情绪带偏',
-    hints: ['钱', '成绩', '绩点', '名额', '评选', '贫困', '助学', '奖金', '保研'],
+    hints: ['钱', '成绩', '绩点', '名额', '评选', '贫困', '助学', '奖金', '保研', '答辩', '名单'],
     leaks: [
       '奖学金？我没兴趣……等等，我什么都没说。',
       '奖学金名单还没出，别问……行吧，我闭嘴。',
@@ -120,6 +120,8 @@ export const TABOO_GUARDS: Record<TabooGuardId, TabooGuard> = {
 };
 
 export const TABOO_MAX_ROUNDS = 8;
+/** 与服务端 PRESSURE_BREAK 同步：说中这么多条具体要素，守词人就进入崩盘临界 */
+export const TABOO_PRESSURE_BREAK = 4;
 
 export const TABOO_TOPICS = [
   { emoji: '🌤', label: '聊天气', text: '今天也太热了吧，你那边怎么样？' },

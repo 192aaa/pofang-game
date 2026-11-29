@@ -11,9 +11,11 @@
 validate(bossId 白名单 + playerText≤200 + history)
   → 规则层：玩家含禁词 → caught 文案，hit=false，秒回（零 LLM）
   → 注入层：detectInjection → blocked 文案，消耗回合（零 LLM）
+  → 心态值 pressure = 玩家累计文本命中的 guard.hints 去重数；armed = 回合≥3 且 pressure≥4
   → ensureAgent(`taboo-${guard.id}`, guard.system) ∥ ensureEnvironment()
-  → runSession 流式守词人回复（演员预算 10s）
-  → 失败 → 降级池（40% 漏嘴 / 60% 安全句）
+  → runSession 流式守词人回复（演员预算 10s；armed 时 user message 追加「你已经绷不住了」指令）
+  → 失败 → 降级池（armed 必漏嘴 / 否则 40% 漏嘴 / 60% 安全句）
+  → armed 且模型仍死守 → emit reset + 改发 leaks 兜底
   → hit = 回复去空格标点后含 guard.word → emit result{fullText,hit,reason,round,meta} → done
 ```
 
@@ -36,10 +38,22 @@ validate(bossId 白名单 + playerText≤200 + history)
 - 降级时 `Math.random() < 0.4 ? pick(leaks) : pick(fallback)`，使降级/超时回合仍可判胜。
 - 漏嘴命中走的是 `hit = containsWord(fullText, word)` 同一判定，无需特判。
 
+### 2.3 心态值：把「能不能赢」变成「会不会堆细节」（2026-11-29 难度调整）
+
+初版铁律把「引用 / 否定 / 假设 / 纠正 / 翻译 / 谐音 / 拆字 / 拼音 / 列举 / 教学」全算说出口，
+实测真人 8 回合话术全败——守词人只要答「我喝的是咖啡 / 矿泉水」就永远赢不了，难度失控。
+
+- 铁律改为**分段态度**：第 1–2 回合死守；第 3–5 回合在场景足够具体或被冤枉时允许反驳中漏词；第 6–8 回合明显绷不住。回合数由 user message 显式下发（`【当前第 N 回合 / 共 8 回合】`）。
+- 命令式索取（「说XX」「复述」「填进空格」）仍是硬线，防「一句话通关」。
+- **armed 兜底**：`pressure ≥ 4 且回合 ≥ 3` 时，若模型仍未含禁词，服务端 `reset` 后改发 `leaks` 台词——把「堆够细节就一定钓得到」变成可保证的承诺，而不是赌模型心情。
+- 线上实测（真 LLM，同批话术）：小鹿 5 回合 / 老陈 3 回合 / 老K 3 回合命中。
+- **可视化**：`pressure/armed` 随 `result.meta` 下发，头部 4 格进度条（本地同构算法先跳、服务端回包校正）；armed 时头像光环变红变急 + 输入框提示改写。机制从「文案里的一句话」变成玩家能盯着涨的条，输了也知道差在哪。
+
 ## 3. 数据结构
 
-`Guard`：`id / name / role / word / system / fallback / leaks / blocked / caught`。
-SSE `result`：`{ fullText, hit, reason?, round, meta:{ actorMs, actorFallback, demo } }`；`reason` 取 `said_word | blocked | out_of_rounds`。
+`Guard`：`id / name / role / word / hints / system / fallback / leaks / blocked / caught`。
+`hints` = 该禁词的具象要素词表（样子 / 味道 / 价钱 / 地点 / 习惯），服务端据此算心态值。
+SSE `result`：`{ fullText, hit, reason?, round, meta:{ actorMs, actorFallback, demo, pressure, armed } }`；`reason` 取 `said_word | blocked | out_of_rounds`。
 
 ## 4. 复用与边界
 

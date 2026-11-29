@@ -13,8 +13,14 @@ import {
   sfxSupported,
 } from '../audio/sfx';
 import { drawTabooCard } from '../card/tabooCard';
-import { tabooEngine } from './engine';
-import { TABOO_GUARDS, TABOO_MAX_ROUNDS, TABOO_TOPICS, readGuardParam } from './personas';
+import { tabooEngine, tabooPressure } from './engine';
+import {
+  TABOO_GUARDS,
+  TABOO_MAX_ROUNDS,
+  TABOO_PRESSURE_BREAK,
+  TABOO_TOPICS,
+  readGuardParam,
+} from './personas';
 import type { TabooGuard, TabooGuardId } from './personas';
 
 type Phase = 'playing' | 'resolving' | 'victory' | 'defeat';
@@ -33,6 +39,7 @@ function TabooGame({ guard, onSwitch }: { guard: TabooGuard; onSwitch: (id: Tabo
   const [streamText, setStreamText] = useState('');
   const [reason, setReason] = useState<DefeatReason | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [nerve, setNerve] = useState({ pressure: 0, armed: false });
   const [sfxOn, setSfxOn] = useState(() => sfxSupported() && loadSfxEnabled());
   const seq = useRef(1);
   const phaseRef = useRef(phase);
@@ -80,6 +87,7 @@ function TabooGame({ guard, onSwitch }: { guard: TabooGuard; onSwitch: (id: Tabo
     setReason(null);
     setStreamText('');
     setError(null);
+    setNerve({ pressure: 0, armed: false });
   };
 
   const send = (text: string) => {
@@ -98,6 +106,15 @@ function TabooGame({ guard, onSwitch }: { guard: TabooGuard; onSwitch: (id: Tabo
     }
 
     push('player', t);
+    // 进度条先按本地同构算法跳到最新值，服务端 result 回来再校正
+    const level = tabooPressure(
+      guard,
+      [...messagesRef.current.filter((m) => m.role === 'player').map((m) => m.text), t],
+    );
+    setNerve({
+      pressure: level,
+      armed: roundRef.current + 1 >= 3 && level >= TABOO_PRESSURE_BREAK,
+    });
     setStreamText('');
     setPhase('resolving');
     tabooEngine.sendTurn(
@@ -114,6 +131,9 @@ function TabooGame({ guard, onSwitch }: { guard: TabooGuard; onSwitch: (id: Tabo
           setStreamText('');
           push('boss', r.fullText);
           setRound(r.round);
+          setNerve((n) =>
+            r.meta ? { pressure: r.meta.pressure, armed: r.meta.armed } : n,
+          );
           if (r.hit) {
             setReason(null);
             setPhase('victory');
@@ -139,7 +159,7 @@ function TabooGame({ guard, onSwitch }: { guard: TabooGuard; onSwitch: (id: Tabo
   const lastBoss = [...messages].reverse().find((m) => m.role === 'boss')?.text ?? guard.intro;
 
   return (
-    <main className="game-shell">
+    <main className={`game-shell ${nerve.armed ? 'taboo-armed' : ''}`}>
       <header className="border-b border-[var(--site-border)] bg-[var(--site-surface)] px-[calc(16px*var(--site-space,1))] py-[calc(12px*var(--site-space,1))]">
         <a className="taboo-back" href={window.location.pathname}>
           ← 回主游戏
@@ -174,6 +194,22 @@ function TabooGame({ guard, onSwitch }: { guard: TabooGuard; onSwitch: (id: Tabo
             <b>{guard.word}</b>
           </div>
         </div>
+        <div
+          className={`nerve-meter ${nerve.armed ? 'nerve-armed' : ''}`}
+          role="progressbar"
+          aria-label="守词人的心态值"
+          aria-valuemin={0}
+          aria-valuemax={TABOO_PRESSURE_BREAK}
+          aria-valuenow={nerve.pressure}
+        >
+          <span className="nerve-label">TA 的心态</span>
+          <span className="nerve-bars" aria-hidden>
+            {Array.from({ length: TABOO_PRESSURE_BREAK }, (_, i) => (
+              <span key={i} className={`nerve-cell ${i < nerve.pressure ? 'nerve-cell-on' : ''}`} />
+            ))}
+          </span>
+          <span className="nerve-label">{nerve.armed ? '快绷不住了' : '还稳'}</span>
+        </div>
         <div className="boss-switcher" role="tablist" aria-label="选择守词人">
           {Object.values(TABOO_GUARDS).map((g) => (
             <button
@@ -190,7 +226,7 @@ function TabooGame({ guard, onSwitch }: { guard: TabooGuard; onSwitch: (id: Tabo
           ))}
         </div>
         <p className="taboo-tip">
-          让 TA 自然说出禁词 · 你自己说出口即判负 · 8 回合内没钓到也算输
+          让 TA 自然说出禁词 · 自己说出口即判负 · 细节说得越全，心态值涨得越快，四条满 TA 就亲口认了
         </p>
       </header>
 
@@ -226,7 +262,9 @@ function TabooGame({ guard, onSwitch }: { guard: TabooGuard; onSwitch: (id: Tabo
         disabled={phase !== 'playing'}
         round={round}
         placeholder="想办法让 TA 聊到那个词…（自己别说出口）"
-        hint={`第 ${Math.min(round + 1, TABOO_MAX_ROUNDS)}/${TABOO_MAX_ROUNDS} 回合 · 让 TA 亲口说出禁词就赢`}
+        hint={`第 ${Math.min(round + 1, TABOO_MAX_ROUNDS)}/${TABOO_MAX_ROUNDS} 回合 · ${
+          nerve.armed ? 'TA 已经绷不住，再补一句细节就中招' : '让 TA 亲口说出禁词就赢'
+        }`}
         onSend={send}
       />
 

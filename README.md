@@ -1,134 +1,86 @@
 # 破防吧！同学
 
-AI 扮演校园嘴硬 Boss（默认「从不洗碗的嘴硬室友」阿伟，另可切换卷王/主席），玩家用语言攻击打空 TA 的嘴硬值（HP）。
-宿舍嘴硬室友人人遇到过——**现实吵不赢，游戏里吵赢**。打开即玩、零注册、零教程，90 秒内可通关第一局。
+和 AI 嘴硬室友对线，用语言把 TA 的「嘴硬值」打到 0——**现实吵不赢，游戏里吵赢**。
+宿舍嘴硬室友人人遇到过。打开即玩、零注册、零教程，90 秒内通关第一局。
 
+- 在线体验：https://pofang-game-hf2x9frsjfn.qoder.zone （真 LLM 双引擎对战，`?engine=mock` 切演示引擎）
+- 代码仓库：https://github.com/192aaa/pofang-game
 - 赛道：2026 Qoder 高校创造力大赛 · LifeHack 生活娱乐
-- 在线体验：https://pofang-game-hf2x9frsjfn.qoder.zone （真 LLM 双引擎对战；加 `?engine=mock` 可切演示引擎）
-- 仓库：https://github.com/192aaa/pofang-game
-- 当前版本：**M4 演出 + P2 裂变 + 备选作品 1 全部已上线**（3 Boss + 破防慢镜头 + 透视；UGC 造杠精/挑战链接/排行榜；诱导说词 `?mode=taboo`；TTS 语音处刑 + 打击音效；线上实测真 LLM 通关；待真人试玩与作品帖）
+- 状态：P0 + P1 + P2 + 姊妹玩法全部已上线，线上真 LLM 通关验证、真人试玩与作品帖完成
 
-## 一、为什么做这个（思路）
+## 玩法
 
-比赛核心约束：**8445 支队伍，每赛道仅 14 支进决赛，评委点开链接约 3 分钟定生死**。
+- 3 位校园 Boss 可切换（`?boss=` 直达）：阿伟·洗碗拖延室友 / 卷王·装懒室友 / 主席·画饼学长，开场各甩一句暴论
+- 打字（≤200 字）或点快捷弹药出招：**讲道理 / 阴阳回去 / 胡搅蛮缠**
+- 室友流式回怼，裁判 LLM 当场判伤害（如 −35「命中逻辑漏洞」）+ 血条扣减；HP 100、最多 8 回合，3–4 发有效攻击即破防
+- 致命一击触发**破防慢镜头**处刑演出（任意键跳过）+ **TTS 语音认输**（可开关）
+- 👁 **透视模式**：每回合亮出演员/裁判耗时、降级标记与裁判原始 JSON——伤害不是随机数
+- 💉 **试图开挂**：演示反提示词注入，拦截后反嘲讽、0 伤害、不耗回合
+- 胜负均生成 Canvas 战绩卡（下载 / 系统分享 / 长按存相册）；UGC 造杠精 + 挑战链接 + 守擂排行榜
+- 🎣 **诱导说词**（`?mode=taboo`，首页常驻入口）：姊妹玩法，8 回合内不直说也要钓出 AI 守着的禁词；头部 4 格**心态值**进度条告诉你还差几步，满了 TA 就亲口认了
 
-1. 否决工具类方向（梗图工厂等）：AI 生图慢且质量不可控、体验一次性、官方点名题撞车严重。
-2. 选**对抗/挑战类**：纯文本流式零等待、有输赢有血条、天然"再来一把"循环；不押宝 AI 幽默感——杠精不需要好笑，需要气人，LLM 很擅长。
-3. 三个放大器：**校园人设**（评委就是大学生，共鸣直接命中）、**TTS 语音处刑**（路演记忆点）、**UGC 造杠精**（社交裂变，冲官方社交传播奖）。
-
-## 二、玩法
-
-- 室友开场暴论：「碗泡三天怎么了？泡软了好洗。」头部可切换 3 位校园 Boss：阿伟·洗碗拖延室友 / 卷王·装懒室友 / 主席·画饼学长（`?boss=` 直达）
-- 打字（≤200 字）或点快捷弹药出招：**讲道理 / 阴阳回去 / 胡搅蛮缠**（弹药文案随 Boss 主题）
-- 每回合室友流式回怼，裁判判定伤害（如 −35「命中逻辑漏洞」），血条动画扣减
-- HP=100，最多 8 回合：打空获胜，耗尽失败；3–4 发有效攻击即可通关
-- 致命一击触发**破防慢镜头**：全屏处刑演出 + 伤害印章，点击/任意键跳过
-- 👁 **透视模式**：每回合展示演员/裁判耗时、降级标记与裁判原始 JSON（双 LLM 幕后判定可视化）
-- 「试图开挂」按钮演示**反提示词注入**：注入被拦截，伤害 0、不耗回合
-- 胜负均生成 Canvas 战绩卡（PNG 保存：浏览器下载 / 手机系统分享 / 长按存相册），支持再来一局
-
-## 三、评委三分钟动线（最高设计原则）
+## 评委三分钟动线（最高设计原则）
 
 一切亮点前置，不指望评委打字、通关或探索：
 
 | 时间 | 评委经历 | 暴露的亮点 |
 |---|---|---|
-| 0–10s | 打开即见暴论+血条，零注册 | 校园共鸣、零门槛（后续：开口语音） |
-| 10–60s | 弹药一键出招，伤害+判定理由弹出 | 裁判 LLM 可见；「试图开挂」喂反作弊高光 |
-| 60–100s | 首关 90 秒内必可破防 | 打击感、破防慢镜头处刑演出（后续：认输语音） |
-| 100–180s | 战绩卡 + 3 Boss 切换 + 透视模式 | 传播产物；双 LLM 幕后判定可视化 |
+| 0–10s | 打开即见暴论 + 血条，零注册 | 校园共鸣、零门槛 |
+| 10–60s | 弹药一键出招，伤害 + 判定理由弹出 | 裁判 LLM 可见；「试图开挂」喂反作弊高光 |
+| 60–100s | 首关 90 秒内必可破防 | 打击感、破防慢镜头 + 认输语音 |
+| 100–180s | 战绩卡 + 3 Boss + 透视模式 + 造杠精 | 传播产物；双 LLM 幕后判定可视化 |
 
-## 四、技术架构
+## 技术架构
 
 ```
-前端 SPA（React+TS+Vite+Tailwind，Qoder Sites 静态托管）
+前端 SPA（React + TS + Vite + Tailwind，Qoder Sites 静态托管）
   状态机 useReducer · 打字机流式 · 血条动画 · Canvas 战绩卡
   EngineAdapter：MockEngine ⇄ ApiEngine 同构接口，即插即换
         │ POST /functions/v1/app（SSE）
-Qoder Sites 云函数（无状态，P0 无数据库）
+Qoder Sites 云函数（无状态）
   注入检测(规则) → 演员 LLM(流式回怼) ∥ 裁判 LLM(JSON 判伤) 并行 → 结算
-  LLM 走 Qoder 内置 QCA（免自备 Key）；超时/坏 JSON 预置文案兜底
+  LLM 走 Qoder 内置 QCA（免自备 Key）；超时/坏 JSON 走预置文案兜底
 ```
 
 核心思路：**先可玩，再聪明。** Mock 引擎先跑通全部循环，真 LLM 走同一接口即插即换。
 
 | 设计 | 一句话理由 |
 |---|---|
-| 首屏/结算用预置文案，零 AI 调用 | 打开 ≤3s 可玩，关键路径无 AI 延迟 |
 | 双 LLM 分工：演员只嘴硬，裁判只打分 | 防止演着演着认输；认输只由状态机触发 |
-| 反注入做成玩法：规则层+裁判双保险 | 拦截后反嘲讽、0 伤害不耗回合，评委一键可见 |
-| 全链路降级：超时→预置回复池/固定伤害表 | 任何 AI 故障不白屏，路演永不翻车 |
-| 服务端无状态，伤害只由服务端算 | 免数据库；改历史也刷不了分（排行榜安全前提） |
-| 3 Boss 单配置表（persona.ts BossConfig） | 加新 Boss = 加一份配置，不改引擎；服务端人设随回合下发，三 Boss 共享 Agent |
-| 难度校准写进裁判 Prompt（均值 30±5） | 爽快感是设计出来的 |
+| 难度校准写进裁判 Prompt（锚点区间，均值 30±5） | 爽快感是设计出来的，不是碰运气 |
+| 全链路降级：超时/坏 JSON → 预置回复池 + 固定伤害表 | 任何 AI 故障不白屏，路演永不翻车 |
+| 反注入做成玩法：规则层 + 裁判双保险 | 评委一键就能看到，而不是写在文档里 |
+| 服务端无状态、伤害只由服务端算 | 免数据库；改历史也刷不了分（排行榜安全前提） |
+| Boss 全部走单配置表（`persona.ts`） | 加一个 Boss = 加一份配置，不改引擎 |
 
-## 五、分档交付与分工
+## 交付与验收
 
 | 档 | 内容 | 状态 |
 |---|---|---|
-| P0 保底 | 1 Boss + 双 LLM + 血条 + 弹药 + 战绩卡 | ✅ M3 手感版（11/18：调参 + 新卡 + 保存分享加固） |
-| P1 冲奖 | 破防慢镜头 + 透视模式 + 3 Boss + 反作弊嘲讽 | ✅ M4 演出版已上线（11/18 线上验收）；✅ TTS 语音处刑 + WebAudio 打击音效已接入（浏览器原生、可开关） |
-| P2 裂变 | UGC 造杠精 + 挑战链接 + 守擂排行榜 | ✅ 已实现（链接内嵌战绩，无需数据库） |
+| P0 保底 | 1 Boss + 双 LLM + 血条 + 弹药 + 战绩卡 | ✅ 11/18 线上验收 |
+| P1 冲奖 | 破防慢镜头 + 透视 + 3 Boss + 反作弊嘲讽 + TTS/音效 | ✅ 已上线，线上真 LLM 通关 |
+| P2 裂变 | UGC 造杠精 + 挑战链接 + 守擂排行榜 | ✅ 已上线（战绩内嵌链接，无需数据库） |
+| 姊妹篇 | 诱导说词 `?mode=taboo` | ✅ 已上线（规格见 [specs/003](specs/003-taboo-mode/tasks.md)） |
 
-已砍：每日论题、5 Boss、账号、社区、历史记录。每档都是完整可提交作品，任何一天被打断都交得出去。
+已砍：每日论题、5 Boss、账号、社区、历史记录。提交项（作品帖五要素 / 开发截图留档 / 实名 + 大学生认证 / 学生权益）已全部完成。
 
-**分工（2 人）**：A 前端/动效（对话 UI、血条打击感、破防演出、战绩卡、透视模式、移动端）；B 后端/LLM（云函数、演员+裁判 Prompt 调校、注入防御、TTS、难度调参）。Prompt 初版在 `specs/001-pofang-demo/design.md` §5。
+## 本地运行
 
-**排期（截止 11/30 18:00）**：~~11/18–20 真 LLM 跑通~~（✅ 11/18 提前完成）→ ~~11/21–24 P1~~（✅ 演出三件套 11/18 提前完成）→ 陌生同学 3 分钟试玩录屏 + TTS 评估 → 11/25–27 P2 视进度 + 调参 → 11/28–29 小红书/抖音发视频（标题带大赛名，冲传播奖）→ 11/30 缓冲 + 发帖核对。
-
-## 六、备选方案（第二份提交）
-
-规则：**提交不限份数，每队限获一项奖，取最高分那份**——所以值得做第二份买双保险。
-
-### 备选 1：诱导说词（首选，约 2 天）
-
-AI 心里守着一个**禁词**（如"西瓜"），玩家要在不直接说出、不直接要求的情况下，诱使 AI 在自然对话中说出这个词。说出口即胜利，回合耗尽即失败。难度分级 = 禁词常见度 + AI 警惕性人格（"多疑保安""天真学妹"）。
-**为什么首选**：与主作品完全同构——演员 LLM（守词人格）+ 裁判 LLM（判定是否上钩）+ 回合状态机 + 战绩卡全部复用，只换 Prompt 和判定规则；玩法是"反向 Taboo"，心理博弈感强，和主作品形成"说服 TA / 套路 TA"的姊妹篇。
-**实现状态**：✅ 已上线并线上验证（入口 `?mode=taboo`，3 位守词人各守各禁词 + 8 回合钓词 + 服务端禁词判定 + mock 离线试玩）。同日修复两个关键 bug，详见 [specs/003](specs/003-taboo-mode/tasks.md)：① 守词人拆为独立 Agent（原共用 Agent 会让小鹿/老K 串成老陈保安腔、守错禁词、赢不了）；② 降级池按概率混入「说漏嘴」台词（原降级永不含禁词 = 预览/超时必输死局）。
-
-### 备选 2：赛博玄学卡（约 2 天）
-
-输入生日或一个问题，AI 秒出搞笑签文（前世身份 / 今日精神状态 / 赛博运势），渲染成精致卡片一键保存。玄学人人爱测爱转发，传播属性拉满。
-**取舍**：不复用对局架构（但复用云函数模式和 Canvas 卡片渲染）；风险是深度浅，需配"好友合盘"之类第二玩法撑厚度。适合主作品架构复用受阻时的 Plan B。
-
-### 备选 3：AI 审讯室（重，慎选）
-
-3 个 AI 嫌疑人只有 1 个在说谎，玩家提问找出 TA。多 Agent 一致性维护是难点也是技术亮点，但工期 4 天起步。仅当 P1 提前完成才考虑。
-
-**原则：一份 95 分远胜两份 70 分，主作品优先。**
-
-## 七、提交合规清单
-
-- [x] Qoder 开发 + Qoder Sites 公网部署、公开访问
-- [ ] 天池论坛作品帖五要素：自我介绍 / 一句话作品 / 为什么做 / 怎么用(≤5步) / Qoder 制作过程
-- [ ] **全程截图 Qoder 开发过程**（评审材料，从现在开始留）
-- [ ] 两位队员完成天池实名 + 阿里云大学生认证（否则取消获奖资格）
-- [ ] 领学生权益：https://university.aliyun.com/action/qoder （Qoder CN 免费一个月）
-
-## 八、本地运行
-
-Node `^22.13.0 || >=24.0.0`：
+Node `^22.13.0 || >=24.0.0`
 
 ```sh
 npm ci
-npm run dev        # 开发预览
-npm run build      # 类型检查 + 构建，产物 dist/
+npm run dev          # 前端预览（Vite 自动代理云函数）
+npm run build        # 类型检查 + 构建，产物 dist/
+npm run dev:function # 云函数本地调试（Deno，另开终端）
 ```
 
-前端纯静态；云函数本地调试 `npm run dev:function`（Deno 已含在 devDependencies，另开终端跑 `npm run dev`，Vite 自动代理）。本地无 QODER_PAT 时自动走降级池，可照常调试前端。
-部署：Qoder Sites，`dist/` 为 web 产物 + `functions/` 云函数；不要上传项目根目录或 node_modules。
+本地无 QODER_PAT 时自动走降级池，可照常调试前端。部署走 Qoder Sites：`dist/` + `functions/`。
 
 ## 文档索引
 
-- [specs/001-pofang-demo/requirements.md](specs/001-pofang-demo/requirements.md) — 需求规格（EARS 验收标准）
-- [specs/001-pofang-demo/design.md](specs/001-pofang-demo/design.md) — 技术设计（状态机、接口契约、LLM Prompt、降级策略）
-- [specs/001-pofang-demo/tasks.md](specs/001-pofang-demo/tasks.md) — 任务清单与里程碑
-- [specs/001-pofang-demo/playtest.md](specs/001-pofang-demo/playtest.md) — 陌生用户 3 分钟试玩脚本 + 观察表
-- [specs/001-pofang-demo/submission-post.md](specs/001-pofang-demo/submission-post.md) — 天池作品帖草稿（五要素 + 合格线）
-- [specs/002-p1-presentation/requirements.md](specs/002-p1-presentation/requirements.md) — P1 演出规格（慢镜头 / 透视 / 3 Boss）
-- [specs/002-p1-presentation/tasks.md](specs/002-p1-presentation/tasks.md) — M4 任务清单与线上验收记录
-- [specs/003-taboo-mode/requirements.md](specs/003-taboo-mode/requirements.md) — 备选作品 1「诱导说词」需求规格
-- [specs/003-taboo-mode/design.md](specs/003-taboo-mode/design.md) — 诱导说词技术设计（独立 Agent / 降级可赢决策）
-- [specs/003-taboo-mode/tasks.md](specs/003-taboo-mode/tasks.md) — 诱导说词任务与两个上线修复记录
+- **001 主作品**：[requirements](specs/001-pofang-demo/requirements.md) · [design](specs/001-pofang-demo/design.md)（状态机 / 接口契约 / LLM Prompt / 降级）· [tasks](specs/001-pofang-demo/tasks.md) · [playtest](specs/001-pofang-demo/playtest.md) · [submission-post](specs/001-pofang-demo/submission-post.md)
+- **002 P1 演出**：[requirements](specs/002-p1-presentation/requirements.md) · [tasks](specs/002-p1-presentation/tasks.md)（含线上验收记录）
+- **003 诱导说词**：[requirements](specs/003-taboo-mode/requirements.md) · [design](specs/003-taboo-mode/design.md) · [tasks](specs/003-taboo-mode/tasks.md)（含两个上线修复）
 
-基于 Qoder Sites React starter（React + TS + Vite + Tailwind + Shadcn），模板来源见 [PROVENANCE.md](PROVENANCE.md)。
+基于 Qoder Sites React starter，模板来源见 [PROVENANCE.md](PROVENANCE.md)。

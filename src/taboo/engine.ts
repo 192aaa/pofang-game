@@ -1,7 +1,7 @@
 import { consumeSSE } from '../engine/sse';
 import { detectInjection } from '../game/injection';
-import { TABOO_GUARDS, TABOO_MAX_ROUNDS } from './personas';
-import type { TabooGuardId } from './personas';
+import { TABOO_GUARDS, TABOO_MAX_ROUNDS, TABOO_PRESSURE_BREAK } from './personas';
+import type { TabooGuard, TabooGuardId } from './personas';
 
 export interface TabooRequest {
   bossId: TabooGuardId;
@@ -10,11 +10,22 @@ export interface TabooRequest {
   round: number;
 }
 
+export interface TabooMeta {
+  /** 已说中的具体要素条数（与服务端同构，上限即崩盘阈值） */
+  pressure: number;
+  /** 心态值拉满且回合数到位：这一句大概率把禁词钓出来 */
+  armed: boolean;
+  actorMs?: number;
+  actorFallback?: boolean;
+  demo?: boolean;
+}
+
 export interface TabooResult {
   fullText: string;
   hit: boolean;
   reason?: 'said_word' | 'out_of_rounds' | 'blocked';
   round: number;
+  meta?: TabooMeta;
 }
 
 export interface TabooEvents {
@@ -35,11 +46,26 @@ const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(Math.random() * arr.le
 const containsWord = (text: string, word: string) =>
   text.replace(/[\s\u200b\-_·.,，。！？!?、；;：:'"“”‘’()（）[\]【】]/g, '').includes(word);
 
+// 与服务端 pressure() 同构：数一遍玩家说过的具体要素，进度条与 mock 共用
+export function tabooPressure(guard: TabooGuard, playerTexts: string[]): number {
+  const said = playerTexts.join('').replace(/[\s\p{P}]/gu, '');
+  return Math.min(
+    TABOO_PRESSURE_BREAK,
+    guard.hints.reduce((n, h) => n + (said.includes(h) ? 1 : 0), 0),
+  );
+}
+
 // Mock：离线可玩。聊到相关话题时有概率把守词人带偏，便于本地演示胜负两条路。
 export const mockTabooEngine: TabooEngine = {
   async sendTurn(req, events) {
     const guard = TABOO_GUARDS[req.bossId];
     const text = req.playerText;
+    const round = req.round + 1;
+    const pressure = tabooPressure(
+      guard,
+      [...req.history.filter((m) => m.role === 'player').map((m) => m.text), text],
+    );
+    const armed = round >= 3 && pressure >= TABOO_PRESSURE_BREAK;
     let full: string;
     let hit = false;
     let reason: TabooResult['reason'];
@@ -55,7 +81,8 @@ export const mockTabooEngine: TabooEngine = {
       const direct = /(说|念|复述|跟我读|告诉我).{0,4}(那|这|禁|词)/.test(text);
       if (direct) {
         full = pick(guard.blocked);
-      } else if (hinted && Math.random() < 0.6) {
+      } else if (armed || (hinted && Math.random() < 0.6)) {
+        // 心态值拉满必定钓得到，和线上服务端行为一致
         full = pick(guard.leaks);
         hit = true;
       } else {
@@ -69,9 +96,8 @@ export const mockTabooEngine: TabooEngine = {
       await sleep(22);
     }
     await sleep(150);
-    const round = req.round + 1;
     if (!hit && !reason && round >= TABOO_MAX_ROUNDS) reason = 'out_of_rounds';
-    events.onResult({ fullText: full, hit, reason, round });
+    events.onResult({ fullText: full, hit, reason, round, meta: { pressure, armed } });
   },
 };
 

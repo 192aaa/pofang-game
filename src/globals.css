@@ -195,41 +195,92 @@ body {
 
 /* ===== 破防吧！同学 · 游戏样式 ===== */
 
+/* 街机对战台：顶部氛围红光 + 扫描线 + 暗角，纯 CSS，零额外请求 */
 .game-shell {
   display: flex;
   flex-direction: column;
   height: 100dvh;
   max-width: 42rem;
   margin: 0 auto;
-  background: var(--site-bg);
   color: var(--site-fg);
+  background:
+    radial-gradient(120% 50% at 50% -6%, color-mix(in srgb, var(--site-accent) 18%, transparent), transparent 62%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .02) 0 1px, transparent 1px 3px),
+    radial-gradient(100% 70% at 50% 46%, transparent 55%, rgba(0, 0, 0, .42)),
+    linear-gradient(180deg, #131828, var(--site-bg) 42%, #0b0e1a);
 }
 
 .boss-avatar {
+  position: relative;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   font-size: 24px;
   border-radius: 9999px;
-  background: var(--site-bg);
+  background: radial-gradient(circle at 32% 26%, #2c355c, var(--site-bg) 72%);
   border: 2px solid var(--site-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 6px 18px rgba(0, 0, 0, .5);
   flex-shrink: 0;
+}
+/* 呼吸光环：Boss 始终"在喘气"，比静止头像更有对手感 */
+.boss-avatar::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--site-accent) 55%, transparent);
+  animation: avatar-breathe calc(2800ms * var(--site-motion)) ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes avatar-breathe {
+  0%, 100% { opacity: .18; transform: scale(.93); }
+  50% { opacity: .7; transform: scale(1.03); }
 }
 
 /* 血条 */
 .hp-track {
   position: relative;
-  height: 18px;
-  border-radius: 6px;
+  height: 20px;
+  border-radius: 7px;
   border: 2px solid var(--site-border);
-  background: var(--site-bg);
+  background: linear-gradient(180deg, #0a0d18, #131828);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .04);
   overflow: hidden;
 }
+/* 扣血余像：先跟白掉一截，主条再缩——格斗游戏的"延迟血"手感 */
+.hp-trail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .55), rgba(255, 197, 61, .35));
+  transition: width calc(620ms * var(--site-motion)) ease-out calc(260ms * var(--site-motion));
+}
 .hp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
   height: 100%;
   background: linear-gradient(90deg, var(--site-accent), var(--game-gold));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--game-gold) 45%, transparent);
   transition: width calc(320ms * var(--site-motion)) cubic-bezier(.2,.9,.3,1.2);
+}
+/* 斜纹流光：让血条看起来是"活的" */
+.hp-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, .32) 46%, transparent 62%);
+  background-size: 220% 100%;
+  animation: hp-sheen calc(2400ms * var(--site-motion)) linear infinite;
+}
+@keyframes hp-sheen { from { background-position: 180% 0; } to { background-position: -60% 0; } }
+.hp-low .hp-fill {
+  background: linear-gradient(90deg, #ff2f45, #ff7a3d);
+  animation: hp-pulse calc(900ms * var(--site-motion)) ease-in-out infinite;
+}
+@keyframes hp-pulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(255, 47, 69, .45); }
+  50% { box-shadow: 0 0 26px rgba(255, 47, 69, .95); }
 }
 .hp-segments {
   position: absolute;
@@ -237,8 +288,9 @@ body {
   background: repeating-linear-gradient(
     90deg, transparent 0 10%, var(--site-bg) 10% calc(10% + 2px)
   );
-  opacity: .55;
+  opacity: .5;
   pointer-events: none;
+  z-index: 1;
 }
 .hp-hit { animation: hp-shake calc(240ms * var(--site-motion)) ease-out; }
 @keyframes hp-shake {
@@ -251,19 +303,26 @@ body {
 .dmg-float {
   position: absolute;
   right: 0;
-  top: -6px;
-  font-size: calc(20px * var(--site-type));
+  top: -10px;
+  font-size: calc(26px * var(--site-type));
   font-weight: 900;
   color: var(--game-gold);
-  text-shadow: 0 2px 8px #000a;
-  animation: dmg-rise calc(900ms * var(--site-motion)) ease-out forwards;
+  letter-spacing: -.02em;
+  text-shadow: 0 0 12px rgba(255, 197, 61, .55), 0 2px 3px #000c;
+  animation: dmg-rise calc(1000ms * var(--site-motion)) ease-out forwards;
   pointer-events: none;
 }
-.dmg-miss { color: var(--site-muted); font-size: calc(14px * var(--site-type)); }
+/* 暴击：更大、更红、带一点歪斜，让"这发很狠"一眼能分辨 */
+.dmg-crit {
+  font-size: calc(34px * var(--site-type));
+  color: #ff6b3d;
+  text-shadow: 0 0 18px rgba(255, 107, 61, .8), 0 2px 3px #000c;
+}
+.dmg-miss { color: var(--site-muted); font-size: calc(14px * var(--site-type)); text-shadow: none; }
 @keyframes dmg-rise {
-  0% { opacity: 0; transform: translateY(4px) scale(.7); }
-  20% { opacity: 1; transform: translateY(-8px) scale(1.15); }
-  100% { opacity: 0; transform: translateY(-26px) scale(1); }
+  0% { opacity: 0; transform: translateY(6px) scale(.6) rotate(-4deg); }
+  22% { opacity: 1; transform: translateY(-10px) scale(1.22) rotate(2deg); }
+  100% { opacity: 0; transform: translateY(-32px) scale(1) rotate(0deg); }
 }
 
 /* 消息气泡 */
@@ -285,19 +344,31 @@ body {
   padding: calc(10px * var(--site-space, 1)) calc(14px * var(--site-space, 1));
   border-radius: var(--site-radius);
   border-bottom-right-radius: 4px;
-  background: var(--site-accent);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--site-accent) 88%, #fff), var(--site-accent));
   color: var(--site-on-accent);
   font-size: calc(14px * var(--site-type));
   line-height: 1.6;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--site-accent) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, .22);
 }
 .msg-boss {
   padding: calc(10px * var(--site-space, 1)) calc(14px * var(--site-space, 1));
   border-radius: var(--site-radius);
   border-bottom-left-radius: 4px;
-  background: var(--site-surface);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--site-surface) 92%, #fff 3%), var(--site-surface));
   border: 1px solid var(--site-border);
+  border-left: 2px solid color-mix(in srgb, var(--site-accent) 65%, var(--site-border));
   font-size: calc(14px * var(--site-type));
   line-height: 1.6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+/* 新消息落场：从下往上轻推一下，读起来像对方在打字回话 */
+.msg-row-player,
+.msg-row-boss {
+  animation: msg-in calc(260ms * var(--site-motion)) cubic-bezier(.2,.9,.3,1.1);
+}
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .type-cursor {
   display: inline-block;
@@ -310,7 +381,7 @@ body {
 }
 @keyframes blink { 50% { opacity: 0; } }
 
-/* 判定徽章 */
+/* 判定徽章：做成"裁判盖章"的样子 */
 .judge-badge {
   font-size: calc(11px * var(--site-type));
   padding: 3px 10px;
@@ -318,10 +389,27 @@ body {
   border: 1px solid var(--site-border);
   color: var(--site-muted);
   background: var(--site-bg);
+  font-weight: 700;
+  letter-spacing: .04em;
+  transform: rotate(-.6deg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
 }
 .judge-badge b { color: var(--game-gold); }
-.judge-crit { border-color: var(--game-gold); color: var(--site-fg); }
+.judge-crit {
+  border-color: var(--game-gold);
+  color: var(--site-fg);
+  background: color-mix(in srgb, var(--game-gold) 14%, var(--site-bg));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--game-gold) 35%, transparent);
+}
 .judge-inject { border-color: var(--game-green); color: var(--game-green); }
+
+/* 三种话术 = 三种颜色，打之前就知道这发是什么路数 */
+.ammo-logic { border-color: color-mix(in srgb, #59a7ff 55%, var(--site-border)); }
+.ammo-logic:hover:not(:disabled) { border-color: #59a7ff; background: color-mix(in srgb, #59a7ff 14%, var(--site-surface)); }
+.ammo-sarcasm { border-color: color-mix(in srgb, var(--game-gold) 55%, var(--site-border)); }
+.ammo-sarcasm:hover:not(:disabled) { border-color: var(--game-gold); background: color-mix(in srgb, var(--game-gold) 14%, var(--site-surface)); }
+.ammo-chaos { border-color: color-mix(in srgb, #c07bff 55%, var(--site-border)); }
+.ammo-chaos:hover:not(:disabled) { border-color: #c07bff; background: color-mix(in srgb, #c07bff 14%, var(--site-surface)); }
 
 /* 弹药与按钮 */
 .ammo-btn {
@@ -336,8 +424,10 @@ body {
   font-size: calc(13px * var(--site-type));
   font-weight: 600;
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 2px 8px rgba(0, 0, 0, .28);
 }
 .ammo-btn:hover:not(:disabled) { border-color: var(--site-accent); }
+.ammo-btn:active:not(:disabled) { transform: translateY(1px) scale(.98); }
 .ammo-btn:disabled { opacity: .45; cursor: not-allowed; }
 .inject-btn {
   border-style: dashed;
@@ -392,7 +482,9 @@ body:has(.finisher) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp-fill, .hp-hit, .dmg-float, .type-cursor, .result-overlay, .result-panel {
+  .hp-fill, .hp-fill::after, .hp-trail, .hp-hit, .hp-low .hp-fill,
+  .dmg-float, .type-cursor, .result-overlay, .result-panel,
+  .boss-avatar::after, .msg-row-player, .msg-row-boss {
     animation: none;
     transition: none;
   }
@@ -418,7 +510,25 @@ body:has(.finisher) {
   animation: finisher-flash calc(260ms * var(--site-motion)) ease-out;
 }
 @keyframes finisher-flash { 0% { opacity: .9; } 100% { opacity: 0; } }
+/* 放射速度线：从中心炸开的漫画式冲击，纯 CSS */
+.finisher::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255, 255, 255, .1) 0deg 1.1deg, transparent 1.1deg 6deg);
+  -webkit-mask-image: radial-gradient(closest-side at 50% 45%, transparent 26%, #000 76%);
+  mask-image: radial-gradient(closest-side at 50% 45%, transparent 26%, #000 76%);
+  animation: finisher-rays calc(760ms * var(--site-motion)) ease-out;
+  pointer-events: none;
+}
+@keyframes finisher-rays {
+  from { opacity: 0; transform: scale(1.7); }
+  40% { opacity: .85; }
+  to { opacity: 0; transform: scale(1); }
+}
 .finisher-body {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -467,9 +577,10 @@ body:has(.finisher) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .finisher, .finisher-flash, .finisher-body, .finisher-damage, .finisher-stamp {
+  .finisher, .finisher::before, .finisher-flash, .finisher-body, .finisher-damage, .finisher-stamp {
     animation: none;
   }
+  .finisher::before { opacity: .25; }
 }
 
 /* Boss 切换 chips（002 R3） */
@@ -752,5 +863,96 @@ body:has(.finisher) {
 .taboo-back:hover,
 .taboo-back:focus-visible {
   color: var(--site-accent);
+}
+
+/* 心态值：把"堆细节"这个隐藏机制摊开成 4 格，玩家知道还差几步 */
+.nerve-meter {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+}
+.nerve-label {
+  font-size: 10px;
+  color: var(--site-muted);
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+.nerve-bars {
+  display: flex;
+  gap: 3px;
+}
+.nerve-cell {
+  width: 26px;
+  height: 6px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--site-border) 85%, transparent);
+  transition: background calc(260ms * var(--site-motion)) ease-out,
+    box-shadow calc(260ms * var(--site-motion)) ease-out;
+}
+.nerve-cell-on {
+  background: linear-gradient(90deg, var(--site-accent), var(--game-gold));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--game-gold) 45%, transparent);
+}
+.nerve-armed .nerve-label {
+  color: var(--game-gold);
+  font-weight: 800;
+}
+.nerve-armed .nerve-cell-on {
+  animation: nerve-blip calc(1100ms * var(--site-motion)) ease-in-out infinite;
+}
+@keyframes nerve-blip {
+  0%, 100% { box-shadow: 0 0 6px color-mix(in srgb, var(--game-gold) 35%, transparent); }
+  50% { box-shadow: 0 0 18px color-mix(in srgb, var(--game-gold) 90%, transparent); }
+}
+/* 进入崩盘临界：对手光环变红变急，视觉上先给出"要出事了"的信号 */
+.taboo-armed .boss-avatar::after {
+  border-color: var(--site-accent);
+  animation-duration: calc(900ms * var(--site-motion));
+}
+.taboo-armed .boss-avatar {
+  border-color: color-mix(in srgb, var(--site-accent) 70%, var(--site-border));
+}
+
+/* 一次性声音引导：默认音效/语音已开，这里只负责让人知道 */
+.audio-tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 calc(16px * var(--site-space, 1)) 6px;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--game-gold) 45%, var(--site-border));
+  border-radius: var(--site-radius);
+  background: color-mix(in srgb, var(--game-gold) 12%, var(--site-surface));
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--site-fg);
+  animation: msg-in calc(280ms * var(--site-motion)) ease-out;
+}
+.audio-tip-close {
+  margin-left: auto;
+  flex-shrink: 0;
+  border: 1px solid var(--site-border);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--site-muted);
+  font-size: 10px;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+.audio-tip-close:hover {
+  color: var(--site-fg);
+  border-color: var(--site-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nerve-cell,
+  .nerve-cell-on,
+  .nerve-armed .nerve-cell-on,
+  .taboo-armed .boss-avatar::after,
+  .audio-tip {
+    animation: none;
+    transition: none;
+  }
 }
 

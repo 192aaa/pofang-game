@@ -59,6 +59,14 @@ export function BossHeader({
             演示引擎
           </span>
         )}
+        <a
+          className="insight-toggle no-underline"
+          href="?mode=taboo"
+          title="换个玩法：诱导说词"
+          aria-label="进入诱导说词玩法"
+        >
+          🎣 诱导说词
+        </a>
         {sfxAvailable && (
           <button
             type="button"

@@ -14,7 +14,7 @@ export function AmmoBar({ disabled, ammo, onPick }: Props) {
         <button
           key={a.strategy}
           type="button"
-          className="ammo-btn"
+          className={`ammo-btn ammo-${a.strategy}`}
           disabled={disabled}
           onClick={() => onPick(a)}
           title={a.text}

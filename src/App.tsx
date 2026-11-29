@@ -71,6 +71,22 @@ export default function App() {
   const voiceAvailable = speechSupported();
   const [sfxOn, setSfxOn] = useState(() => sfxSupported() && loadSfxEnabled());
   const sfxAvailable = sfxSupported();
+  // 声音默认开着但没人知道：首次出招后给一条一次性提示
+  const [audioTip, setAudioTip] = useState(() => {
+    try {
+      return sessionStorage.getItem('pofang.audioTip') !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const hideAudioTip = () => {
+    setAudioTip(false);
+    try {
+      sessionStorage.setItem('pofang.audioTip', '1');
+    } catch {
+      // 隐私模式忽略
+    }
+  };
   const spokenRef = useRef(-1);
   const closeFinisher = useCallback(() => setFinisher(null), []);
   const stateRef = useRef(state);
@@ -233,6 +249,15 @@ export default function App() {
           records={records}
           onOpenBoard={() => setBoardOpen(true)}
         />
+      )}
+      {audioTip && state.round >= 1 && (voiceOn || sfxOn) && (
+        <p className="audio-tip" role="status">
+          <span aria-hidden>🔊</span>
+          <span>声音默认开着：每招有打击音，破防那一刻 TA 会亲口念出认输。嫌吵点右上 🎵 静音。</span>
+          <button type="button" className="audio-tip-close" onClick={hideAudioTip}>
+            知道了
+          </button>
+        </p>
       )}
       <ChatStream
         messages={state.messages}
