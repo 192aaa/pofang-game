@@ -17,6 +17,13 @@
   - 改法：`ChatMsg` 增可选 `strategy/round`（诱导说词不传，保持气泡）；`reducer` 在 SEND/RESOLVE/结算句上打回合号；`ChatStream` 新增 `stage/bossName` 双排版——玩家侧压成一行出招记录 `.move-row`（路数标签取 `STRATEGY_TAG`，四色与弹药按钮同色系），回合切换插 `— 回合 n / 8 —` 横幅 `.round-mark`，Boss 侧改为名牌 + 台词卡 `.msg-card`（头像收进名牌，去掉气泡圆角与 80% 宽度限制）；`BossHeader` 重写为格斗 HUD（左「你 · 已出 N 招 · 最狠 −X」/ 中「对战 + 回合 n/8」/ 右「头衔 + 名字 + 头像 + 暴论」），`HpBar` 血条改为靠右锚定（`inset: 0 0 0 auto`）、掉血时填充从左侧往右侧消退。HUD 文案统一中文（VS→对战、ROUND→回合、MISS→空大）。新增 ≤380px 收紧规则（隐头衔、头像 30px、暴论压一行）。全部新动画走 `--site-motion` 并在 reduced-motion 关闭。
   - 验证：本地 mock 三回合出招记录/横幅/台词卡/HUD 目验；诱导说词排版回归确认未变；线上 action 90aa0549（包 index-BYrKTW5L.js，与本地 `dist/` 哈希一致）真 LLM 复测通过——首招判 −32、4 回合破防、透视面板显示演员 1910ms/裁判 3718ms、试图开挂被规则层拦截（演员 0ms/裁判 0ms、不耗回合）；390×844 移动端 `scrollWidth === innerWidth` 无横向溢出。`submission/screenshots/` 8 张配图全部按新界面重拍。
 
+- [x] T25 印刷海报皮肤上线 + 图文口径重对齐（2026-11-29 17:2x）
+  - 来源：队友 `33bfe53`（PRINT SKIN 图层追加在 globals.css 末尾，只覆盖视觉，不动状态机与 LLM 链路）。用户决定「改成这个白的新的，线上也要改成那个」。
+  - 内容：`:root` 换色（纸 `#f4efe4` / 墨 `#14120f` / 朱红 `#e8402a` / 套色蓝 `#2440c9`，`--site-radius: 0`）；新增 `.masthead` 报头；`.game-shell` 两层网点纸纹 + 3px 墨边；HUD/名牌/判定章/弹药格全部直角去阴影；血条实心墨条 + 朱红斜纹余像、低血转朱红；`.chat-print-bg::before` 在留白处压描边大字「破防」；`resultCard.ts` Canvas 同套配色重绘；窄屏弹药 2×2 修「讲道理」断行。
+  - 部署：action f4d594d3，线上包 `index-z7ofSqlK.js` + `index-DCmpUOXr.css`，与本地 `dist/` 逐文件哈希一致；线上复核 `.hud/.round-mark/.msg-card/.ammo-btn` 各 1/1/1/4、`body` 底色 `rgb(244,239,228)`。
+  - 更正：队友 16:38 记「`5d429b5` 格斗对战台尚未部署，线上仍是街机版」**不成立**——扒 `index-BYrKTW5L.js` 已含 `hud-vs/move-row/round-mark/hp-drain-right`，对战台 16:0x 就上线了，01–08 那批配图拍的正是它。
+  - 待办：01–08 按海报版重拍（内置浏览器面板需在前台才能出图）；拍完逐张核对配文数字。
+
 ## Backlog（2026-11-29 用户决定「先这样用」，未做）
 
 - 局势反馈三件套：连击计数、Boss 反攻（扣玩家节奏）、回合倒计时压力
