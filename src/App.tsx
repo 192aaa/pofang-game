@@ -231,6 +231,8 @@ export default function App() {
         boss={boss}
         hp={state.hp}
         lastDamage={state.lastDamage}
+        round={state.round}
+        bestDamage={state.bestHit?.damage ?? 0}
         insight={insight}
         onToggleInsight={() => setInsight((v) => !v)}
         onSelectBoss={selectBoss}
@@ -265,6 +267,8 @@ export default function App() {
         resolving={resolving}
         avatar={boss.avatar}
         insight={insight}
+        stage
+        bossName={boss.name}
       />
       {error && (
         <p className="px-4 pb-1 text-center text-xs text-[var(--site-accent)]" role="alert">

@@ -1,6 +1,7 @@
 import type { BossConfig } from '../../game/persona';
 import { BOSSES } from '../../game/persona';
 import type { BossId } from '../../game/types';
+import { MAX_ROUNDS } from '../../game/types';
 import { ENGINE_MODE } from '../../engine';
 import { HpBar } from './HpBar';
 
@@ -8,6 +9,8 @@ interface Props {
   boss: BossConfig;
   hp: number;
   lastDamage: number | null;
+  round: number;
+  bestDamage: number;
   insight: boolean;
   onToggleInsight: () => void;
   onSelectBoss: (id: BossId) => void;
@@ -24,6 +27,8 @@ export function BossHeader({
   boss,
   hp,
   lastDamage,
+  round,
+  bestDamage,
   insight,
   onToggleInsight,
   onSelectBoss,
@@ -36,28 +41,35 @@ export function BossHeader({
   onToggleSfx,
 }: Props) {
   return (
-    <header className="border-b border-[var(--site-border)] bg-[var(--site-surface)] px-[calc(16px*var(--site-space,1))] py-[calc(12px*var(--site-space,1))]">
-      <div className="mb-2 flex items-center gap-3">
-        <div className="boss-avatar" aria-hidden>
-          {boss.avatar}
+    <header className="hud-header">
+      <div className="hud">
+        <div className="hud-you">
+          <span className="hud-side">你</span>
+          <span className="hud-stat">
+            已出 {round} 招{bestDamage > 0 ? ` · 最狠 −${bestDamage}` : ''}
+          </span>
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h1 className="truncate text-base font-black text-[var(--site-fg)]">
-              {boss.name}
-            </h1>
-            <span className="shrink-0 whitespace-nowrap rounded-full border border-[var(--site-border)] px-2 py-0.5 text-[10px] text-[var(--site-muted)]">
-              {boss.title}
+        <div className="hud-vs" aria-hidden>
+          <b>对战</b>
+          <span>
+            回合 {Math.min(round + 1, MAX_ROUNDS)} / {MAX_ROUNDS}
+          </span>
+        </div>
+        <div className="hud-boss">
+          <div className="hud-boss-line">
+            <span className="hud-tag">{boss.title}</span>
+            <h1 className="hud-name">{boss.name}</h1>
+            <span className="boss-avatar sm" aria-hidden>
+              {boss.avatar}
             </span>
           </div>
-          <p className="truncate text-xs text-[var(--site-muted)]">
-            「{boss.claim}」
-          </p>
+          <p className="hud-claim">「{boss.claim}」</p>
         </div>
+      </div>
+
+      <div className="hud-tools">
         {ENGINE_MODE === 'mock' && (
-          <span className="hidden shrink-0 rounded border border-dashed border-[var(--site-muted)] px-1.5 py-0.5 text-[10px] text-[var(--site-muted)] sm:inline-block">
-            演示引擎
-          </span>
+          <span className="hud-demo">演示引擎</span>
         )}
         <a
           className="insight-toggle no-underline"
@@ -100,6 +112,7 @@ export function BossHeader({
           👁 透视
         </button>
       </div>
+
       <div className="boss-switcher" role="tablist" aria-label="选择 Boss">
         {boss.id === 'custom' && (
           <button type="button" role="tab" aria-selected className="boss-chip boss-chip-on">

@@ -36,6 +36,9 @@ export interface ChatMsg {
   role: 'player' | 'boss';
   text: string;
   judgment?: Judgment;
+  /** 主游戏的对战排版用：出招路数与所属回合（诱导说词不传，保持聊天气泡） */
+  strategy?: Strategy;
+  round?: number;
 }
 
 export interface TurnRequest {

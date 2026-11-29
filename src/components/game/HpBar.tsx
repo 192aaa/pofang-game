@@ -24,12 +24,10 @@ export function HpBar({ hp, lastDamage }: Props) {
   }, [pct]);
 
   return (
-    <div className="w-full">
+    <div className="hp-block">
       <div className="mb-1 flex items-end justify-between">
-        <span className="text-xs font-bold tracking-widest text-[var(--site-muted)]">
-          嘴硬值
-        </span>
-        <span className="relative font-mono text-sm font-black text-[var(--site-fg)]">
+        <span className="hp-caption">嘴硬值</span>
+        <span className="hp-numeric relative font-mono text-sm font-black text-[var(--site-fg)]">
           {hp}
           <span className="text-[var(--site-muted)]"> / {MAX_HP}</span>
           {lastDamage !== null && lastDamage >= 25 && (
@@ -44,13 +42,13 @@ export function HpBar({ hp, lastDamage }: Props) {
           )}
           {lastDamage === 0 && (
             <span key={`miss-${hp}`} className="dmg-float dmg-miss" aria-hidden>
-              MISS
+              空大
             </span>
           )}
         </span>
       </div>
       <div
-        className={`hp-track ${pct <= 30 ? 'hp-low' : ''}`}
+        className={`hp-track hp-drain-right ${pct <= 30 ? 'hp-low' : ''}`}
         role="progressbar"
         aria-valuenow={hp}
         aria-valuemin={0}

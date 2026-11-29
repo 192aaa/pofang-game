@@ -32,7 +32,7 @@ export function initialState(boss: BossConfig = BOSSES.awei): GameState {
     boss,
     hp: MAX_HP,
     round: 0,
-    messages: [{ id: nextId(), role: 'boss', text: boss.opening }],
+    messages: [{ id: nextId(), role: 'boss', text: boss.opening, round: 1 }],
     bestHit: null,
     lastDamage: null,
     seq: 0,
@@ -49,7 +49,13 @@ export function reducer(state: GameState, action: Action): GameState {
         lastDamage: null,
         messages: [
           ...state.messages,
-          { id: nextId(), role: 'player', text: action.text },
+          {
+            id: nextId(),
+            role: 'player',
+            text: action.text,
+            strategy: action.strategy,
+            round: state.round + 1,
+          },
         ],
       };
     }
@@ -59,7 +65,13 @@ export function reducer(state: GameState, action: Action): GameState {
       const round = state.round + (judgment.roundUsed ? 1 : 0);
       const messages: ChatMsg[] = [
         ...state.messages,
-        { id: nextId(), role: 'boss', text: bossText, judgment },
+        {
+          id: nextId(),
+          role: 'boss',
+          text: bossText,
+          judgment,
+          round: state.round + 1,
+        },
       ];
       const bestHit =
         judgment.damage > 0 &&
@@ -78,6 +90,7 @@ export function reducer(state: GameState, action: Action): GameState {
           id: nextId(),
           role: 'boss',
           text: cfg.surrender[state.seq % cfg.surrender.length],
+          round: state.round + 1,
         });
       } else if (round >= MAX_ROUNDS) {
         phase = 'defeat';
@@ -85,6 +98,7 @@ export function reducer(state: GameState, action: Action): GameState {
           id: nextId(),
           role: 'boss',
           text: cfg.bossWin[state.seq % cfg.bossWin.length],
+          round: state.round + 1,
         });
       }
       return {

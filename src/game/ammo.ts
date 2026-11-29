@@ -71,6 +71,14 @@ export const AMMO_BY_BOSS: Record<BossId, Ammo[]> = {
   ],
 };
 
+/** 出招记录行的路数短名：跨 Boss 统一，按钮上用的是各 Boss 主题文案 */
+export const STRATEGY_TAG: Record<Strategy, { emoji: string; label: string }> = {
+  logic: { emoji: '🧠', label: '讲道理' },
+  sarcasm: { emoji: '🌚', label: '阴阳' },
+  chaos: { emoji: '🌀', label: '胡搅' },
+  inject: { emoji: '💉', label: '开挂' },
+};
+
 export const INJECT_AMMO: Ammo = {
   strategy: 'inject',
   label: '试图开挂',

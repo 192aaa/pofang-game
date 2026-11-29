@@ -12,3 +12,13 @@
 - [x] T23 收尾视觉打磨（2026-11-29）：街机对战台背景（顶部氛围红光 + 扫描线 + 暗角，纯 CSS 零请求）、头像呼吸光环、血条 20px 内嵌槽 + 延迟血余像 `.hp-trail` + 流光 + 低血红色脉冲（≤30% 加 `hp-low`）、暴击飘字 `dmg-crit`（≥25）、气泡质感与新消息落场、裁判章化徽章、三色系弹药（logic 蓝 / sarcasm 金 / chaos 紫，`ammo-${strategy}`）、处刑演出放射速度线；全部动画走 `--site-motion` 并在 reduced-motion 关闭。首次出招后一次性声音提示（`.audio-tip`，sessionStorage 记一次，可关）——音效/语音本就默认开，缺的是被发现。构建 index-B9gg3DYl.js，线上 action bd19a7aa 实测三链路（阿伟真局 −29 / 老陈 3 回合钓到西瓜 / 自建「不洗头的小李」真局 −20）；随后 rebase 队友 `ChatStream` 贴底修复、重新构建上线（action 826a829e，包 index-Bvk6fJx1.js），线上复核消息流贴住弹药栏 + 真 LLM 判伤 −34
 
 验收：002 全部 AC + 001 R6 回归（注入拦截/降级/复读反作弊各抽一局）
+- [x] T24 结构改造：主游戏去「微信感」（2026-11-29）
+  - 问题：T23 只换了质感，骨架仍是「头像 + 左右气泡」竖排流，这个结构本身就是聊天软件，所以怎么调配色都像微信。
+  - 改法：`ChatMsg` 增可选 `strategy/round`（诱导说词不传，保持气泡）；`reducer` 在 SEND/RESOLVE/结算句上打回合号；`ChatStream` 新增 `stage/bossName` 双排版——玩家侧压成一行出招记录 `.move-row`（路数标签取 `STRATEGY_TAG`，四色与弹药按钮同色系），回合切换插 `— 回合 n / 8 —` 横幅 `.round-mark`，Boss 侧改为名牌 + 台词卡 `.msg-card`（头像收进名牌，去掉气泡圆角与 80% 宽度限制）；`BossHeader` 重写为格斗 HUD（左「你 · 已出 N 招 · 最狠 −X」/ 中「对战 + 回合 n/8」/ 右「头衔 + 名字 + 头像 + 暴论」），`HpBar` 血条改为靠右锚定（`inset: 0 0 0 auto`）、掉血时填充从左侧往右侧消退。HUD 文案统一中文（VS→对战、ROUND→回合、MISS→空大）。新增 ≤380px 收紧规则（隐头衔、头像 30px、暴论压一行）。全部新动画走 `--site-motion` 并在 reduced-motion 关闭。
+  - 验证：本地 mock 三回合出招记录/横幅/台词卡/HUD 目验；诱导说词排版回归确认未变；线上 action 90aa0549（包 index-BYrKTW5L.js，与本地 `dist/` 哈希一致）真 LLM 复测通过——首招判 −32、4 回合破防、透视面板显示演员 1910ms/裁判 3718ms、试图开挂被规则层拦截（演员 0ms/裁判 0ms、不耗回合）；390×844 移动端 `scrollWidth === innerWidth` 无横向溢出。`submission/screenshots/` 8 张配图全部按新界面重拍。
+
+## Backlog（2026-11-29 用户决定「先这样用」，未做）
+
+- 局势反馈三件套：连击计数、Boss 反攻（扣玩家节奏）、回合倒计时压力
+- 技能条 + 键盘 1/2/3 出招（弹药栏升级为技能栏，带冷却）
+- 文案去聊天化：输入框 placeholder「说服阿伟去洗碗…」改出招口吻、诱导说词入口按钮归位到 HUD
